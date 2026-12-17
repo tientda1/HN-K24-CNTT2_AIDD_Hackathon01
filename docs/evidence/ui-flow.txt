@@ -1,0 +1,65 @@
+KỊCH BẢN THAO TÁC UI THẬT (Chrome headless qua agent-browser, http://localhost:5173)
+
+Trạng thái ban đầu (DB vừa nạp init.sql):
+- TODAY 2026-12-20
+- 9 đơn, bảng sắp xếp id tăng dần
+- Báo cáo mặc định 2026-12-26: SMALL 4/4 chỗ, LARGE 0/4 chỗ, doanh thu 0.
+
+1. Tạo đơn qua form:
+   - Tên thú cưng: UIBella
+   - Chủ nuôi: UI Owner
+   - Loại chuồng: LARGE
+   - Ngày nhận: 2026-12-24 (mặc định form)
+   - Số đêm: 2
+   - Kết quả: banner "Đã tạo đơn #10 cho UIBella: 500.000 VND (2 đêm).";
+     bảng có dòng 10 UIBella LARGE 2026-12-24 2 500.000 VND BOOKED.
+
+2. Lọc tên:
+   - Nhập " milo " vào ô tìm, bấm Lọc.
+   - Kết quả: "1 đơn đang hiển thị", chỉ còn dòng 1 Milo.
+   - Bấm Xoá lọc: trở lại "10 đơn đang hiển thị".
+
+3. Đổi lịch:
+   - Bấm "Đổi ngày" trên dòng 2 Bong.
+   - Chọn ngày mới 2026-12-29, bấm "Xác nhận đổi".
+   - Kết quả: banner "Đã đổi đơn #2 sang 2026-12-29. Phí lần này 90.000 VND;
+     tổng phí 90.000 VND; số lần đổi 1."; dòng 2 cập nhật ngày 2026-12-29,
+     phí đổi 90.000 VND, số lần đổi 1.
+
+4. Xem lịch sử:
+   - Bấm "Lịch sử (1)" trên dòng 2.
+   - Modal "Lịch sử đổi lịch - đơn #2" hiển thị:
+     lần 1, ngày cũ 2026-12-22, ngày mới 2026-12-29, báo trước 2 ngày,
+     phí 90.000 VND, ngày thực hiện 2026-12-20.
+
+5. Hoàn tất với PAW10:
+   - Bấm "Hoàn tất" trên dòng 2, nhập PAW10, bấm "Xác nhận hoàn tất".
+   - Kết quả: banner "Đã hoàn tất đơn #2. Giảm giá 60.000 VND,
+     thực thu 630.000 VND."; dòng 2 chuyển COMPLETED, cột giảm giá 60.000 VND,
+     thực thu 630.000 VND.
+
+6. Báo cáo 2026-12-29:
+   - Nhập 2026-12-29, bấm "Xem báo cáo".
+   - Kết quả: SMALL 0/4, LARGE 0/4; số đơn hoàn tất 1;
+     totalPrice 600.000 VND; totalFee 90.000 VND; discount 60.000 VND;
+     finalAmount 630.000 VND.
+
+7. Báo cáo 2026-12-26:
+   - Nhập 2026-12-26, bấm "Xem báo cáo".
+   - Kết quả: SMALL 4/4 (còn trống 0), LARGE 0/4 (còn trống 4);
+     số đơn hoàn tất 0; doanh thu 0.
+
+8. Huỷ đơn:
+   - Bấm "Huỷ" trên dòng 10 UIBella.
+   - Kết quả: banner "Đã huỷ đơn #10 của UIBella. Dòng dữ liệu vẫn được giữ
+     với trạng thái CANCELLED."; dòng 10 vẫn tồn tại, trạng thái CANCELLED.
+
+9. Reload trang:
+   - Mở lại http://localhost:5173.
+   - Kết quả: vẫn 10 đơn; dòng 2 Bong COMPLETED, phí đổi 90.000 VND,
+     giảm giá 60.000 VND, thực thu 630.000 VND; dòng 10 UIBella CANCELLED.
+   - Báo cáo mặc định 2026-12-26 trở lại SMALL 4/4.
+
+10. Console trình duyệt:
+    - Chỉ có "[vite] connecting...", "[vite] connected." và thông báo
+      React DevTools; danh sách page errors rỗng.

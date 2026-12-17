@@ -1,0 +1,445 @@
+
+
+===== HEALTH =====
+
+[P0-01] GET /api/health
+STATUS 200
+{"today":"2026-12-20","ok":true}
+PASS P0-01 health returns TODAY=2026-12-20
+
+
+===== PROBLEM 1 - LIST AND FILTERS =====
+
+[P1-01] GET /api/stays
+STATUS 200
+[{"id":1,"petName":"Milo","ownerName":"Nguyen Minh Anh","kennelType":"SMALL","checkInDate":"2026-12-25","nights":2,"totalPrice":400000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":2,"petName":"Bong","ownerName":"Tran Quoc Bao","kennelType":"SMALL","checkInDate":"2026-12-22","nights":3,"totalPrice":600000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":3,"petName":"Lucky","ownerName":"Le Thu Ha","kennelType":"LARGE","checkInDate":"2026-12-20","nights":2,"totalPrice":500000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":4,"petName":"Kiki","ownerName":"Pham Gia Huy","kennelType":"SMALL","checkInDate":"2026-12-28","nights":1,"totalPrice":200000,"status":"CANCELLED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":5,"petName":"Max","ownerName":"Do Hai Nam","kennelType":"LARGE","checkInDate":"2026-12-15","nights":2,"totalPrice":500000,"status":"COMPLETED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":500000},{"id":6,"petName":"Su","ownerName":"Vo Lan Chi","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":7,"petName":"Bi","ownerName":"Hoang Duc Anh","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":8,"petName":"Na","ownerName":"Bui Thanh Mai","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":9,"petName":"Xoai","ownerName":"Dang Quang Vinh","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}]
+PASS P1-01 list returns 200
+PASS P1-01 list has 9 seeded stays
+PASS P1-01 list is sorted ascending by id
+
+[P1-02] GET /api/stays?petName=%20milo%20
+STATUS 200
+[{"id":1,"petName":"Milo","ownerName":"Nguyen Minh Anh","kennelType":"SMALL","checkInDate":"2026-12-25","nights":2,"totalPrice":400000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}]
+PASS P1-02 trimmed case-insensitive name filter finds Milo
+
+[P1-03] GET /api/stays?petName=ong
+STATUS 200
+[{"id":2,"petName":"Bong","ownerName":"Tran Quoc Bao","kennelType":"SMALL","checkInDate":"2026-12-22","nights":3,"totalPrice":600000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}]
+PASS P1-03 partial name filter finds Bong
+
+[P1-04] GET /api/stays?status=BOOKED
+STATUS 200
+[{"id":1,"petName":"Milo","ownerName":"Nguyen Minh Anh","kennelType":"SMALL","checkInDate":"2026-12-25","nights":2,"totalPrice":400000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":2,"petName":"Bong","ownerName":"Tran Quoc Bao","kennelType":"SMALL","checkInDate":"2026-12-22","nights":3,"totalPrice":600000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":3,"petName":"Lucky","ownerName":"Le Thu Ha","kennelType":"LARGE","checkInDate":"2026-12-20","nights":2,"totalPrice":500000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":6,"petName":"Su","ownerName":"Vo Lan Chi","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":7,"petName":"Bi","ownerName":"Hoang Duc Anh","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":8,"petName":"Na","ownerName":"Bui Thanh Mai","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":9,"petName":"Xoai","ownerName":"Dang Quang Vinh","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}]
+PASS P1-04 status filter BOOKED returns only BOOKED stays
+
+[P1-05] GET /api/stays?status=CANCELLED
+STATUS 200
+[{"id":4,"petName":"Kiki","ownerName":"Pham Gia Huy","kennelType":"SMALL","checkInDate":"2026-12-28","nights":1,"totalPrice":200000,"status":"CANCELLED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}]
+PASS P1-05 status filter CANCELLED returns only CANCELLED stays
+
+[P1-06] GET /api/stays?petName=bo&status=BOOKED
+STATUS 200
+[{"id":2,"petName":"Bong","ownerName":"Tran Quoc Bao","kennelType":"SMALL","checkInDate":"2026-12-22","nights":3,"totalPrice":600000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}]
+PASS P1-06 combined name and status filter finds Bong
+
+[P1-07] GET /api/stays?status=PAID
+STATUS 400
+{"error":"status must be one of BOOKED, CANCELLED, COMPLETED"}
+PASS P1-07 invalid status returns 400 with JSON error
+
+
+===== PROBLEM 1 - CREATE VALIDATION AND PRICING =====
+
+[P1-08] POST /api/stays
+BODY {"petName":"   ","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-24","nights":2}
+STATUS 400
+{"error":"petName must not be blank"}
+PASS P1-08 blank petName returns 400
+
+[P1-09] POST /api/stays
+BODY {"petName":"Pet","ownerName":" ","kennelType":"SMALL","checkInDate":"2026-12-24","nights":2}
+STATUS 400
+{"error":"ownerName must not be blank"}
+PASS P1-09 blank ownerName returns 400
+
+[P1-10] POST /api/stays
+BODY {"petName":"Pet","ownerName":"Owner","kennelType":"XL","checkInDate":"2026-12-24","nights":2}
+STATUS 400
+{"error":"kennelType must be SMALL or LARGE"}
+PASS P1-10 invalid kennelType returns 400
+
+[P1-11] POST /api/stays
+BODY {"petName":"Pet","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-02-31","nights":2}
+STATUS 400
+{"error":"checkInDate must be a valid date in YYYY-MM-DD format"}
+PASS P1-11 invalid calendar date returns 400
+
+[P1-12] POST /api/stays
+BODY {"petName":"Pet","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026/12/24","nights":2}
+STATUS 400
+{"error":"checkInDate must be a valid date in YYYY-MM-DD format"}
+PASS P1-12 invalid date format returns 400
+
+[P1-13] POST /api/stays
+BODY {"petName":"Pet","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-19","nights":2}
+STATUS 400
+{"error":"checkInDate must not be before 2026-12-20"}
+PASS P1-13 date before TODAY returns 400
+
+[P1-14] POST /api/stays
+BODY {"petName":"Pet","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-24","nights":0}
+STATUS 400
+{"error":"nights must be an integer between 1 and 30"}
+PASS P1-14 nights=0 returns 400
+
+[P1-15] POST /api/stays
+BODY {"petName":"Pet","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-24","nights":31}
+STATUS 400
+{"error":"nights must be an integer between 1 and 30"}
+PASS P1-15 nights=31 returns 400
+
+[P1-16] POST /api/stays
+BODY {"petName":"Pet","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-24","nights":"abc"}
+STATUS 400
+{"error":"Request body is missing or malformed"}
+PASS P1-16 non-integer nights returns 400
+
+[P1-16b] POST /api/stays
+BODY {"petName":"Pet","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-24","nights":2.5}
+STATUS 400
+{"error":"Request body is missing or malformed"}
+PASS P1-16b fractional nights returns 400
+
+[P1-17] POST /api/stays
+BODY {"petName":"Luna","ownerName":"Nguyen Van A","kennelType":"SMALL","checkInDate":"2026-12-24","nights":3}
+STATUS 201
+{"id":10,"petName":"Luna","ownerName":"Nguyen Van A","kennelType":"SMALL","checkInDate":"2026-12-24","nights":3,"totalPrice":600000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}
+PASS P1-17 create SMALL 3 nights returns 201 and totalPrice=600000
+
+[P1-18] POST /api/stays
+BODY {"petName":"Rocky","ownerName":"Tran Van B","kennelType":"LARGE","checkInDate":"2026-12-24","nights":2}
+STATUS 201
+{"id":11,"petName":"Rocky","ownerName":"Tran Van B","kennelType":"LARGE","checkInDate":"2026-12-24","nights":2,"totalPrice":500000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}
+PASS P1-18 create LARGE 2 nights returns 201 and totalPrice=500000
+
+[P1-19] POST /api/stays
+BODY {"petName":"FifthSmall","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1}
+STATUS 409
+{"error":"Kennel type SMALL is fully booked on 2026-12-26 (max 4 BOOKED stays per type per day)"}
+PASS P1-19 fifth SMALL on full date returns 409
+
+[P1-20] POST /api/stays
+BODY {"petName":"LargeOn26","ownerName":"Owner","kennelType":"LARGE","checkInDate":"2026-12-26","nights":1}
+STATUS 201
+{"id":12,"petName":"LargeOn26","ownerName":"Owner","kennelType":"LARGE","checkInDate":"2026-12-26","nights":1,"totalPrice":250000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}
+PASS P1-20 LARGE on date with full SMALL capacity returns 201
+
+[P1-21-1] POST /api/stays
+BODY {"petName":"Small23-1","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1}
+STATUS 201
+{"id":13,"petName":"Small23-1","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}
+PASS P1-21-1 create SMALL #1 on 2026-12-23 returns 201
+
+[P1-21-2] POST /api/stays
+BODY {"petName":"Small23-2","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1}
+STATUS 201
+{"id":14,"petName":"Small23-2","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}
+PASS P1-21-2 create SMALL #2 on 2026-12-23 returns 201
+
+[P1-21-3] POST /api/stays
+BODY {"petName":"Small23-3","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1}
+STATUS 201
+{"id":15,"petName":"Small23-3","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}
+PASS P1-21-3 create SMALL #3 on 2026-12-23 returns 201
+
+[P1-21-4] POST /api/stays
+BODY {"petName":"Small23-4","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1}
+STATUS 201
+{"id":16,"petName":"Small23-4","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}
+PASS P1-21-4 create SMALL #4 on 2026-12-23 returns 201
+
+[P1-22] POST /api/stays
+BODY {"petName":"FifthSmall23","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1}
+STATUS 409
+{"error":"Kennel type SMALL is fully booked on 2026-12-23 (max 4 BOOKED stays per type per day)"}
+PASS P1-22 fifth SMALL on 2026-12-23 returns 409
+
+
+===== PROBLEM 1 - CANCEL =====
+
+[P1-23] POST /api/stays/4/cancel
+STATUS 409
+{"error":"Only BOOKED stays can be cancelled"}
+PASS P1-23 cancel CANCELLED stay returns 409
+
+[P1-24] POST /api/stays/5/cancel
+STATUS 409
+{"error":"Only BOOKED stays can be cancelled"}
+PASS P1-24 cancel COMPLETED stay returns 409
+
+[P1-25] POST /api/stays/99999/cancel
+STATUS 404
+{"error":"Stay not found"}
+PASS P1-25 cancel missing stay returns 404
+
+[P1-26] POST /api/stays/10/cancel
+STATUS 200
+{"id":10,"petName":"Luna","ownerName":"Nguyen Van A","kennelType":"SMALL","checkInDate":"2026-12-24","nights":3,"totalPrice":600000,"status":"CANCELLED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}
+PASS P1-26 cancel BOOKED stay returns 200 and CANCELLED
+
+[P1-27] POST /api/stays/10/cancel
+STATUS 409
+{"error":"Only BOOKED stays can be cancelled"}
+PASS P1-27 cancel same stay again returns 409
+
+[P1-28] GET /api/stays?status=CANCELLED
+STATUS 200
+[{"id":4,"petName":"Kiki","ownerName":"Pham Gia Huy","kennelType":"SMALL","checkInDate":"2026-12-28","nights":1,"totalPrice":200000,"status":"CANCELLED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":10,"petName":"Luna","ownerName":"Nguyen Van A","kennelType":"SMALL","checkInDate":"2026-12-24","nights":3,"totalPrice":600000,"status":"CANCELLED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}]
+PASS P1-28 cancelled stay row still exists after cancel
+
+
+===== PROBLEM 2 - RESCHEDULE =====
+
+[P2-01] PUT /api/stays/9/reschedule
+BODY {"newDate":"2026-02-31"}
+STATUS 400
+{"error":"newDate must be a valid date in YYYY-MM-DD format"}
+PASS P2-01 invalid calendar date returns 400
+
+[P2-02] PUT /api/stays/9/reschedule
+BODY {"newDate":"20-12-2026"}
+STATUS 400
+{"error":"newDate must be a valid date in YYYY-MM-DD format"}
+PASS P2-02 invalid date format returns 400
+
+[P2-03] PUT /api/stays/9/reschedule
+BODY {"newDate":"2026-12-19"}
+STATUS 400
+{"error":"newDate must not be before 2026-12-20"}
+PASS P2-03 date before TODAY returns 400
+
+[P2-04] PUT /api/stays/9/reschedule
+BODY {"newDate":"2026-12-26"}
+STATUS 400
+{"error":"newDate must be different from the current check-in date"}
+PASS P2-04 same as old date returns 400
+
+[P2-05] PUT /api/stays/4/reschedule
+BODY {"newDate":"2026-12-27"}
+STATUS 409
+{"error":"Only BOOKED stays can be rescheduled"}
+PASS P2-05 reschedule CANCELLED stay returns 409
+
+[P2-06] PUT /api/stays/5/reschedule
+BODY {"newDate":"2026-12-27"}
+STATUS 409
+{"error":"Only BOOKED stays can be rescheduled"}
+PASS P2-06 reschedule COMPLETED stay returns 409
+
+[P2-07] PUT /api/stays/99999/reschedule
+BODY {"newDate":"2026-12-27"}
+STATUS 404
+{"error":"Stay not found"}
+PASS P2-07 reschedule missing stay returns 404
+
+[P2-08] PUT /api/stays/2/reschedule
+BODY {"newDate":"2026-12-23"}
+STATUS 409
+{"error":"Kennel type SMALL is fully booked on 2026-12-23 (max 4 BOOKED stays per type per day)"}
+PASS P2-08 reschedule to full SMALL date returns 409
+
+[P2-09] PUT /api/stays/2/reschedule
+BODY {"newDate":"2026-12-29"}
+STATUS 200
+{"stay":{"id":2,"petName":"Bong","ownerName":"Tran Quoc Bao","kennelType":"SMALL","checkInDate":"2026-12-29","nights":3,"totalPrice":600000,"status":"BOOKED","rescheduleCount":1,"totalFee":90000,"discount":0,"finalAmount":null},"fee":90000,"history":[{"id":1,"oldCheckInDate":"2026-12-22","newCheckInDate":"2026-12-29","daysBefore":2,"fee":90000,"performedDate":"2026-12-20"}]}
+PASS P2-09 reschedule 2 days before returns fee=90000 (15%)
+PASS P2-09 response history has one persisted entry
+
+[P2-10] PUT /api/stays/3/reschedule
+BODY {"newDate":"2026-12-23"}
+STATUS 200
+{"stay":{"id":3,"petName":"Lucky","ownerName":"Le Thu Ha","kennelType":"LARGE","checkInDate":"2026-12-23","nights":2,"totalPrice":500000,"status":"BOOKED","rescheduleCount":1,"totalFee":150000,"discount":0,"finalAmount":null},"fee":150000,"history":[{"id":2,"oldCheckInDate":"2026-12-20","newCheckInDate":"2026-12-23","daysBefore":0,"fee":150000,"performedDate":"2026-12-20"}]}
+PASS P2-10 reschedule on check-in day returns fee=150000 (30%) and LARGE capacity is separate
+
+[P2-11] PUT /api/stays/9/reschedule
+BODY {"newDate":"2026-12-23"}
+STATUS 409
+{"error":"Kennel type SMALL is fully booked on 2026-12-23 (max 4 BOOKED stays per type per day)"}
+PASS P2-11 reschedule to full SMALL date returns 409
+
+[P2-12] PUT /api/stays/1/reschedule
+BODY {"newDate":"2026-12-27"}
+STATUS 200
+{"stay":{"id":1,"petName":"Milo","ownerName":"Nguyen Minh Anh","kennelType":"SMALL","checkInDate":"2026-12-27","nights":2,"totalPrice":400000,"status":"BOOKED","rescheduleCount":1,"totalFee":0,"discount":0,"finalAmount":null},"fee":0,"history":[{"id":3,"oldCheckInDate":"2026-12-25","newCheckInDate":"2026-12-27","daysBefore":5,"fee":0,"performedDate":"2026-12-20"}]}
+PASS P2-12 reschedule 5 days before returns fee=0
+
+[P2-13] PUT /api/stays/1/reschedule
+BODY {"newDate":"2026-12-28"}
+STATUS 200
+{"stay":{"id":1,"petName":"Milo","ownerName":"Nguyen Minh Anh","kennelType":"SMALL","checkInDate":"2026-12-28","nights":2,"totalPrice":400000,"status":"BOOKED","rescheduleCount":2,"totalFee":0,"discount":0,"finalAmount":null},"fee":0,"history":[{"id":3,"oldCheckInDate":"2026-12-25","newCheckInDate":"2026-12-27","daysBefore":5,"fee":0,"performedDate":"2026-12-20"},{"id":4,"oldCheckInDate":"2026-12-27","newCheckInDate":"2026-12-28","daysBefore":7,"fee":0,"performedDate":"2026-12-20"}]}
+PASS P2-13 second reschedule returns fee=0 and count=2
+
+[P2-14] PUT /api/stays/1/reschedule
+BODY {"newDate":"2026-12-29"}
+STATUS 409
+{"error":"A stay can be rescheduled at most 2 times"}
+PASS P2-14 third reschedule returns 409
+
+[P2-15] GET /api/stays/1/reschedule-history
+STATUS 200
+[{"id":3,"oldCheckInDate":"2026-12-25","newCheckInDate":"2026-12-27","daysBefore":5,"fee":0,"performedDate":"2026-12-20"},{"id":4,"oldCheckInDate":"2026-12-27","newCheckInDate":"2026-12-28","daysBefore":7,"fee":0,"performedDate":"2026-12-20"}]
+PASS P2-15 history for stay 1 has two entries with old/new dates
+
+[P2-16] GET /api/stays/2/reschedule-history
+STATUS 200
+[{"id":1,"oldCheckInDate":"2026-12-22","newCheckInDate":"2026-12-29","daysBefore":2,"fee":90000,"performedDate":"2026-12-20"}]
+PASS P2-16 history for stay 2 has one entry
+
+[P2-17] GET /api/stays/99999/reschedule-history
+STATUS 404
+{"error":"Stay not found"}
+PASS P2-17 history of missing stay returns 404
+
+
+===== PROBLEM 3 - COMPLETE AND LOYALTY CODE =====
+
+[P3-01] POST /api/stays/2/complete
+BODY {"loyaltyCode":"PAW10"}
+STATUS 200
+{"id":2,"petName":"Bong","ownerName":"Tran Quoc Bao","kennelType":"SMALL","checkInDate":"2026-12-29","nights":3,"totalPrice":600000,"status":"COMPLETED","rescheduleCount":1,"totalFee":90000,"discount":60000,"finalAmount":630000}
+PASS P3-01 complete stay 2 with PAW10 returns discount=60000 and finalAmount=630000
+
+[P3-02] POST /api/stays/2/complete
+BODY {"loyaltyCode":"PAW10"}
+STATUS 409
+{"error":"Only BOOKED stays can be completed"}
+PASS P3-02 complete COMPLETED stay returns 409
+
+[P3-03] POST /api/stays/2/cancel
+STATUS 409
+{"error":"Only BOOKED stays can be cancelled"}
+PASS P3-03 cancel after COMPLETED returns 409
+
+[P3-04] PUT /api/stays/2/reschedule
+BODY {"newDate":"2026-12-30"}
+STATUS 409
+{"error":"Only BOOKED stays can be rescheduled"}
+PASS P3-04 reschedule after COMPLETED returns 409
+
+[P3-05] POST /api/stays/4/complete
+BODY {}
+STATUS 409
+{"error":"Only BOOKED stays can be completed"}
+PASS P3-05 complete CANCELLED stay returns 409
+
+[P3-06] POST /api/stays/5/complete
+BODY {}
+STATUS 409
+{"error":"Only BOOKED stays can be completed"}
+PASS P3-06 complete COMPLETED stay returns 409
+
+[P3-07] POST /api/stays/99999/complete
+BODY {}
+STATUS 404
+{"error":"Stay not found"}
+PASS P3-07 complete missing stay returns 404
+
+[P3-08] POST /api/stays/3/complete
+BODY {"loyaltyCode":"PAW20"}
+STATUS 400
+{"error":"Invalid loyalty code"}
+PASS P3-08 invalid loyalty code returns 400
+
+[P3-08b] GET /api/stays?petName=Lucky
+STATUS 200
+[{"id":3,"petName":"Lucky","ownerName":"Le Thu Ha","kennelType":"LARGE","checkInDate":"2026-12-23","nights":2,"totalPrice":500000,"status":"BOOKED","rescheduleCount":1,"totalFee":150000,"discount":0,"finalAmount":null}]
+PASS P3-08b invalid loyalty code does not change stay status
+
+[P3-09] POST /api/stays/3/complete
+BODY {"loyaltyCode":"PAW10"}
+STATUS 200
+{"id":3,"petName":"Lucky","ownerName":"Le Thu Ha","kennelType":"LARGE","checkInDate":"2026-12-23","nights":2,"totalPrice":500000,"status":"COMPLETED","rescheduleCount":1,"totalFee":150000,"discount":50000,"finalAmount":600000}
+PASS P3-09 complete stay 3 with PAW10 returns discount=50000 and finalAmount=600000
+
+[P3-10] POST /api/stays
+BODY {"petName":"Tiny","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-24","nights":1}
+STATUS 201
+{"id":17,"petName":"Tiny","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-24","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}
+PASS P3-10 create one-night stay returns 201
+
+[P3-11] POST /api/stays/17/complete
+BODY {"loyaltyCode":"PAW10"}
+STATUS 400
+{"error":"PAW10 requires a stay of at least 2 nights"}
+PASS P3-11 PAW10 on one-night stay returns 400
+
+[P3-12] POST /api/stays/17/complete
+STATUS 200
+{"id":17,"petName":"Tiny","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-24","nights":1,"totalPrice":200000,"status":"COMPLETED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":200000}
+PASS P3-12 complete without body returns discount=0 and finalAmount=200000
+
+[P3-13] POST /api/stays
+BODY {"petName":"Big","ownerName":"Owner","kennelType":"LARGE","checkInDate":"2026-12-24","nights":30}
+STATUS 201
+{"id":18,"petName":"Big","ownerName":"Owner","kennelType":"LARGE","checkInDate":"2026-12-24","nights":30,"totalPrice":7500000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}
+PASS P3-13 create LARGE 30 nights returns totalPrice=7500000
+
+[P3-14] POST /api/stays/18/complete
+BODY {"loyaltyCode":"PAW10"}
+STATUS 200
+{"id":18,"petName":"Big","ownerName":"Owner","kennelType":"LARGE","checkInDate":"2026-12-24","nights":30,"totalPrice":7500000,"status":"COMPLETED","rescheduleCount":0,"totalFee":0,"discount":100000,"finalAmount":7400000}
+PASS P3-14 PAW10 discount is capped at 100000
+
+
+===== PROBLEM 3 - DAILY REPORT =====
+
+[P3-15] GET /api/reports/daily?date=2026-12-29
+STATUS 200
+{"date":"2026-12-29","capacity":{"small":{"used":0,"available":4,"total":4},"large":{"used":0,"available":4,"total":4}},"revenue":{"completedStays":1,"totalPrice":600000,"totalFee":90000,"totalDiscount":60000,"finalAmount":630000}}
+PASS P3-15 report 2026-12-29 has stay 2 revenue 600000/90000/60000/630000
+
+[P3-16] GET /api/reports/daily?date=2026-12-26
+STATUS 200
+{"date":"2026-12-26","capacity":{"small":{"used":4,"available":0,"total":4},"large":{"used":1,"available":3,"total":4}},"revenue":{"completedStays":0,"totalPrice":0,"totalFee":0,"totalDiscount":0,"finalAmount":0}}
+PASS P3-16 report 2026-12-26 has SMALL 4/4 and LARGE 1/4
+
+[P3-17] GET /api/reports/daily?date=2026-12-23
+STATUS 200
+{"date":"2026-12-23","capacity":{"small":{"used":4,"available":0,"total":4},"large":{"used":0,"available":4,"total":4}},"revenue":{"completedStays":1,"totalPrice":500000,"totalFee":150000,"totalDiscount":50000,"finalAmount":600000}}
+PASS P3-17 report 2026-12-23 separates capacities and revenue
+
+[P3-18] GET /api/reports/daily?date=2026-12-15
+STATUS 200
+{"date":"2026-12-15","capacity":{"small":{"used":0,"available":4,"total":4},"large":{"used":0,"available":4,"total":4}},"revenue":{"completedStays":1,"totalPrice":500000,"totalFee":0,"totalDiscount":0,"finalAmount":500000}}
+PASS P3-18 report 2026-12-15 includes seeded COMPLETED stay Max
+
+[P3-19] GET /api/reports/daily
+STATUS 400
+{"error":"date is required"}
+PASS P3-19 report without date returns 400
+
+[P3-20] GET /api/reports/daily?date=2026-02-31
+STATUS 400
+{"error":"date must be a valid date in YYYY-MM-DD format"}
+PASS P3-20 report with invalid date returns 400
+
+
+===== FINAL STATE CHECKS =====
+
+[F-01] GET /api/stays
+STATUS 200
+[{"id":1,"petName":"Milo","ownerName":"Nguyen Minh Anh","kennelType":"SMALL","checkInDate":"2026-12-28","nights":2,"totalPrice":400000,"status":"BOOKED","rescheduleCount":2,"totalFee":0,"discount":0,"finalAmount":null},{"id":2,"petName":"Bong","ownerName":"Tran Quoc Bao","kennelType":"SMALL","checkInDate":"2026-12-29","nights":3,"totalPrice":600000,"status":"COMPLETED","rescheduleCount":1,"totalFee":90000,"discount":60000,"finalAmount":630000},{"id":3,"petName":"Lucky","ownerName":"Le Thu Ha","kennelType":"LARGE","checkInDate":"2026-12-23","nights":2,"totalPrice":500000,"status":"COMPLETED","rescheduleCount":1,"totalFee":150000,"discount":50000,"finalAmount":600000},{"id":4,"petName":"Kiki","ownerName":"Pham Gia Huy","kennelType":"SMALL","checkInDate":"2026-12-28","nights":1,"totalPrice":200000,"status":"CANCELLED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":5,"petName":"Max","ownerName":"Do Hai Nam","kennelType":"LARGE","checkInDate":"2026-12-15","nights":2,"totalPrice":500000,"status":"COMPLETED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":500000},{"id":6,"petName":"Su","ownerName":"Vo Lan Chi","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":7,"petName":"Bi","ownerName":"Hoang Duc Anh","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":8,"petName":"Na","ownerName":"Bui Thanh Mai","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":9,"petName":"Xoai","ownerName":"Dang Quang Vinh","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":10,"petName":"Luna","ownerName":"Nguyen Van A","kennelType":"SMALL","checkInDate":"2026-12-24","nights":3,"totalPrice":600000,"status":"CANCELLED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":11,"petName":"Rocky","ownerName":"Tran Van B","kennelType":"LARGE","checkInDate":"2026-12-24","nights":2,"totalPrice":500000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":12,"petName":"LargeOn26","ownerName":"Owner","kennelType":"LARGE","checkInDate":"2026-12-26","nights":1,"totalPrice":250000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":13,"petName":"Small23-1","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":14,"petName":"Small23-2","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":15,"petName":"Small23-3","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":16,"petName":"Small23-4","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":17,"petName":"Tiny","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-24","nights":1,"totalPrice":200000,"status":"COMPLETED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":200000},{"id":18,"petName":"Big","ownerName":"Owner","kennelType":"LARGE","checkInDate":"2026-12-24","nights":30,"totalPrice":7500000,"status":"COMPLETED","rescheduleCount":0,"totalFee":0,"discount":100000,"finalAmount":7400000}]
+PASS F-01 final list is sorted ascending by id
+PASS F-02 stay 2 is COMPLETED with persisted totalFee/discount/finalAmount
+PASS F-03 stay 3 is COMPLETED with persisted totalFee/discount/finalAmount
+PASS F-04 cancelled stay row still exists in the list
+PASS F-05 LARGE stay on 2026-12-26 remains BOOKED while SMALL is full
+
+[F-06] GET /api/stays?status=BOOKED
+STATUS 200
+[{"id":1,"petName":"Milo","ownerName":"Nguyen Minh Anh","kennelType":"SMALL","checkInDate":"2026-12-28","nights":2,"totalPrice":400000,"status":"BOOKED","rescheduleCount":2,"totalFee":0,"discount":0,"finalAmount":null},{"id":6,"petName":"Su","ownerName":"Vo Lan Chi","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":7,"petName":"Bi","ownerName":"Hoang Duc Anh","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":8,"petName":"Na","ownerName":"Bui Thanh Mai","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":9,"petName":"Xoai","ownerName":"Dang Quang Vinh","kennelType":"SMALL","checkInDate":"2026-12-26","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":11,"petName":"Rocky","ownerName":"Tran Van B","kennelType":"LARGE","checkInDate":"2026-12-24","nights":2,"totalPrice":500000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":12,"petName":"LargeOn26","ownerName":"Owner","kennelType":"LARGE","checkInDate":"2026-12-26","nights":1,"totalPrice":250000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":13,"petName":"Small23-1","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":14,"petName":"Small23-2","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":15,"petName":"Small23-3","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null},{"id":16,"petName":"Small23-4","ownerName":"Owner","kennelType":"SMALL","checkInDate":"2026-12-23","nights":1,"totalPrice":200000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":null}]
+PASS F-06 final BOOKED list contains 11 stays
+
+
+===== SUMMARY: 80 checks, 0 failure(s) =====
+ALL CHECKS PASSED

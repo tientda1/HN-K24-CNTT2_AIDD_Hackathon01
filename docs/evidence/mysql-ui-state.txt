@@ -1,0 +1,6 @@
+mysql: [Warning] Using a password on the command line interface can be insecure.
+id	pet_name	kennel_type	check_in_date	nights	total_price	status	reschedule_count	total_fee	discount	final_amount
+2	Bong	SMALL	2026-12-29	3	600000	COMPLETED	1	90000	60000	630000
+10	UIBella	LARGE	2026-12-24	2	500000	CANCELLED	0	0	0	NULL
+id	stay_id	old_check_in_date	new_check_in_date	days_before	fee	performed_date
+1	2	2026-12-22	2026-12-29	2	90000	2026-12-20

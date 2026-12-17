@@ -1,0 +1,8 @@
+GET /api/health 
+{"ok":true,"today":"2026-12-20"} 
+GET /api/stays?petName=Bong 
+[{"id":2,"petName":"Bong","ownerName":"Tran Quoc Bao","kennelType":"SMALL","checkInDate":"2026-12-29","nights":3,"totalPrice":600000,"status":"COMPLETED","rescheduleCount":1,"totalFee":90000,"discount":60000,"finalAmount":630000}] 
+GET /api/stays/1/reschedule-history 
+[{"id":3,"oldCheckInDate":"2026-12-25","newCheckInDate":"2026-12-27","daysBefore":5,"fee":0,"performedDate":"2026-12-20"},{"id":4,"oldCheckInDate":"2026-12-27","newCheckInDate":"2026-12-28","daysBefore":7,"fee":0,"performedDate":"2026-12-20"}] 
+GET /api/stays/2/reschedule-history 
+[{"id":1,"oldCheckInDate":"2026-12-22","newCheckInDate":"2026-12-29","daysBefore":2,"fee":90000,"performedDate":"2026-12-20"}]

@@ -1,0 +1,46 @@
+mysql: [Warning] Using a password on the command line interface can be insecure.
+Field	Type	Null	Key	Default	Extra
+id	bigint	NO	PRI	NULL	auto_increment
+pet_name	varchar(100)	NO		NULL	
+owner_name	varchar(100)	NO		NULL	
+kennel_type	varchar(10)	NO		NULL	
+check_in_date	date	NO	MUL	NULL	
+nights	int	NO		NULL	
+total_price	int	NO		NULL	
+status	varchar(20)	NO		BOOKED	
+reschedule_count	int	NO		0	
+total_fee	int	NO		0	
+discount	int	NO		0	
+final_amount	int	YES		NULL	
+Field	Type	Null	Key	Default	Extra
+id	bigint	NO	PRI	NULL	auto_increment
+stay_id	bigint	NO	MUL	NULL	
+old_check_in_date	date	NO		NULL	
+new_check_in_date	date	NO		NULL	
+days_before	int	NO		NULL	
+fee	int	NO		NULL	
+performed_date	date	NO		NULL	
+id	stay_id	old_check_in_date	new_check_in_date	days_before	fee	performed_date
+1	2	2026-12-22	2026-12-29	2	90000	2026-12-20
+2	3	2026-12-20	2026-12-23	0	150000	2026-12-20
+3	1	2026-12-25	2026-12-27	5	0	2026-12-20
+4	1	2026-12-27	2026-12-28	7	0	2026-12-20
+id	pet_name	check_in_date	status	reschedule_count	total_fee	discount	final_amount
+1	Milo	2026-12-28	BOOKED	2	0	0	NULL
+2	Bong	2026-12-29	COMPLETED	1	90000	60000	630000
+3	Lucky	2026-12-23	COMPLETED	1	150000	50000	600000
+4	Kiki	2026-12-28	CANCELLED	0	0	0	NULL
+5	Max	2026-12-15	COMPLETED	0	0	0	500000
+6	Su	2026-12-26	BOOKED	0	0	0	NULL
+7	Bi	2026-12-26	BOOKED	0	0	0	NULL
+8	Na	2026-12-26	BOOKED	0	0	0	NULL
+9	Xoai	2026-12-26	BOOKED	0	0	0	NULL
+10	Luna	2026-12-24	CANCELLED	0	0	0	NULL
+11	Rocky	2026-12-24	BOOKED	0	0	0	NULL
+12	LargeOn26	2026-12-26	BOOKED	0	0	0	NULL
+13	Small23-1	2026-12-23	BOOKED	0	0	0	NULL
+14	Small23-2	2026-12-23	BOOKED	0	0	0	NULL
+15	Small23-3	2026-12-23	BOOKED	0	0	0	NULL
+16	Small23-4	2026-12-23	BOOKED	0	0	0	NULL
+17	Tiny	2026-12-24	COMPLETED	0	0	0	200000
+18	Big	2026-12-24	COMPLETED	0	0	100000	7400000

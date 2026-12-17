@@ -1,0 +1,128 @@
+=== git log --oneline === 
+fd03d85 test: add end-to-end verification script and runtime evidence
+a5f6d94 feat(frontend): wire React UI to stay, reschedule and report APIs
+9f59911 feat(backend): implement stay lifecycle, rescheduling and daily reports
+39c5272 docs: add agent conventions, requirements and delivery plan
+d301cc9 chore: initial PawCare starter kit
+ 
+=== git log --stat -n 3 === 
+commit fd03d85d5fd24f20046d025ea10e4e894f765253
+Author: tientda1 <shadowsgamer371@gmail.com>
+Date:   Thu Dec 17 09:37:21 2026 +0700
+
+    test: add end-to-end verification script and runtime evidence
+
+ docs/evidence/README.md                |  34 ++
+ docs/evidence/api-run.txt              | 445 +++++++++++++++++++++
+ docs/evidence/backend-compile.txt      |  14 +
+ docs/evidence/frontend-build.txt       |  13 +
+ docs/evidence/mysql-state.txt          |  46 +++
+ docs/evidence/mysql-ui-state.txt       |   6 +
+ docs/evidence/restart-persistence.txt  |   8 +
+ docs/evidence/ui-after-reload.png      | Bin 0 -> 128207 bytes
+ docs/evidence/ui-console.txt           |   6 +
+ docs/evidence/ui-flow.txt              |  65 +++
+ docs/evidence/ui-history.png           | Bin 0 -> 75644 bytes
+ docs/evidence/ui-overview.png          | Bin 0 -> 123333 bytes
+ docs/evidence/ui-report-2026-12-26.png | Bin 0 -> 135358 bytes
+ docs/evidence/ui-report-2026-12-29.png | Bin 0 -> 39405 bytes
+ scripts/verify-api.mjs                 | 698 +++++++++++++++++++++++++++++++++
+ 15 files changed, 1335 insertions(+)
+
+commit a5f6d94f38f39ed45aad0e5d1d21287faf8e5ead
+Author: tientda1 <shadowsgamer371@gmail.com>
+Date:   Thu Dec 17 09:36:38 2026 +0700
+
+    feat(frontend): wire React UI to stay, reschedule and report APIs
+
+ pawcare-clinic/frontend/src/App.jsx    | 810 ++++++++++++++++++++++++++++-----
+ pawcare-clinic/frontend/src/styles.css | 355 ++++++++++++++-
+ 2 files changed, 1037 insertions(+), 128 deletions(-)
+
+commit 9f5991184fc526cd06fb5d81e9abf4a46a7c57d8
+Author: tientda1 <shadowsgamer371@gmail.com>
+Date:   Thu Dec 17 09:36:33 2026 +0700
+
+    feat(backend): implement stay lifecycle, rescheduling and daily reports
+
+ .../main/java/com/pawcare/config/ClinicClock.java  |  23 ++
+ .../com/pawcare/controller/ReportController.java   |  23 ++
+ .../com/pawcare/controller/StayController.java     |  67 +++++
+ .../java/com/pawcare/dto/CompleteStayRequest.java  |   4 +
+ .../java/com/pawcare/dto/CreateStayRequest.java    |   9 +
+ .../java/com/pawcare/dto/DailyReportResponse.java  |  20 ++
+ .../com/pawcare/dto/RescheduleLogResponse.java     |  23 ++
+ .../java/com/pawcare/dto/RescheduleRequest.java    |   4 +
+ .../java/com/pawcare/dto/RescheduleResponse.java   |   6 +
+ .../main/java/com/pawcare/dto/StayResponse.java    |  37 +++
+ .../java/com/pawcare/exception/ApiException.java   |  16 ++
+ .../pawcare/exception/GlobalExceptionHandler.java  |  47 ++++
+ .../main/java/com/pawcare/model/KennelType.java    |   6 +
+ .../main/java/com/pawcare/model/RescheduleLog.java | 109 ++++++++
+ .../src/main/java/com/pawcare/model/Stay.java      | 150 +++++++++++
+ .../main/java/com/pawcare/model/StayStatus.java    |   7 +
+ .../repository/RescheduleLogRepository.java        |   9 +
+ .../com/pawcare/repository/StayRepository.java     |  19 ++
+ .../java/com/pawcare/service/ReportService.java    |  63 +++++
+ .../main/java/com/pawcare/service/StayService.java | 290 +++++++++++++++++++++
+ .../main/java/com/pawcare/support/DateSupport.java |  25 ++
+ .../src/main/resources/application.properties      |   1 +
+ pawcare-clinic/database/init.sql                   |  50 +++-
+ 23 files changed, 997 insertions(+), 11 deletions(-)
+ 
+=== git diff --stat d301cc9..HEAD === 
+ .gitignore                                         |   8 +
+ AGENTS.md                                          | 121 +++
+ README.md                                          |  95 +++
+ docs/evidence/README.md                            |  34 +
+ docs/evidence/api-run.txt                          | 445 +++++++++++
+ docs/evidence/backend-compile.txt                  |  14 +
+ docs/evidence/frontend-build.txt                   |  13 +
+ docs/evidence/mysql-state.txt                      |  46 ++
+ docs/evidence/mysql-ui-state.txt                   |   6 +
+ docs/evidence/restart-persistence.txt              |   8 +
+ docs/evidence/ui-after-reload.png                  | Bin 0 -> 128207 bytes
+ docs/evidence/ui-console.txt                       |   6 +
+ docs/evidence/ui-flow.txt                          |  65 ++
+ docs/evidence/ui-history.png                       | Bin 0 -> 75644 bytes
+ docs/evidence/ui-overview.png                      | Bin 0 -> 123333 bytes
+ docs/evidence/ui-report-2026-12-26.png             | Bin 0 -> 135358 bytes
+ docs/evidence/ui-report-2026-12-29.png             | Bin 0 -> 39405 bytes
+ docs/implementation-plan.md                        | 146 ++++
+ docs/requirements-analysis.md                      | 231 ++++++
+ .../main/java/com/pawcare/config/ClinicClock.java  |  23 +
+ .../com/pawcare/controller/ReportController.java   |  23 +
+ .../com/pawcare/controller/StayController.java     |  67 ++
+ .../java/com/pawcare/dto/CompleteStayRequest.java  |   4 +
+ .../java/com/pawcare/dto/CreateStayRequest.java    |   9 +
+ .../java/com/pawcare/dto/DailyReportResponse.java  |  20 +
+ .../com/pawcare/dto/RescheduleLogResponse.java     |  23 +
+ .../java/com/pawcare/dto/RescheduleRequest.java    |   4 +
+ .../java/com/pawcare/dto/RescheduleResponse.java   |   6 +
+ .../main/java/com/pawcare/dto/StayResponse.java    |  37 +
+ .../java/com/pawcare/exception/ApiException.java   |  16 +
+ .../pawcare/exception/GlobalExceptionHandler.java  |  47 ++
+ .../main/java/com/pawcare/model/KennelType.java    |   6 +
+ .../main/java/com/pawcare/model/RescheduleLog.java | 109 +++
+ .../src/main/java/com/pawcare/model/Stay.java      | 150 ++++
+ .../main/java/com/pawcare/model/StayStatus.java    |   7 +
+ .../repository/RescheduleLogRepository.java        |   9 +
+ .../com/pawcare/repository/StayRepository.java     |  19 +
+ .../java/com/pawcare/service/ReportService.java    |  63 ++
+ .../main/java/com/pawcare/service/StayService.java | 290 ++++++++
+ .../main/java/com/pawcare/support/DateSupport.java |  25 +
+ .../src/main/resources/application.properties      |   1 +
+ pawcare-clinic/database/init.sql                   |  50 +-
+ pawcare-clinic/frontend/src/App.jsx                | 810 ++++++++++++++++++---
+ pawcare-clinic/frontend/src/styles.css             | 355 ++++++++-
+ scripts/verify-api.mjs                             | 698 ++++++++++++++++++
+ 45 files changed, 3970 insertions(+), 139 deletions(-)
+ 
+=== git status --short === 
+?? docs/evidence/git-review.txt
+ 
+=== tracked env files === 
+pawcare-clinic/.env.example
+ 
+=== tracked build artifacts === 
+NO_BUILD_ARTIFACTS_TRACKED
